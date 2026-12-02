@@ -1,0 +1,433 @@
+---
+/**
+ * 03 Photography — midday. The collections as a photographer's contact sheet on a
+ * light table: frames at varied sizes, each name beside its frame like a note on a proof.
+ * Desktop: drag to pan, loupe follows the cursor. Mobile: a full-bleed snap strip.
+ */
+import { Picture } from 'astro:assets';
+import { collections, photographySection } from '@/data/collections';
+import type { ViewerItem } from '@/data/types';
+import { srcsetFor, urlAt } from '@/lib/images';
+import DaySection from './DaySection.astro';
+import Loupe from './Loupe.astro';
+import Lightbox from './Lightbox.astro';
+import Arrow from './Arrow.astro';
+
+// The sheet runs from first light (left) to golden hour (right).
+const order = ['source-to-sea', 'himalaya', 'landscape', 'wildlife', 'lifelines', 'water', 'explore', 'planet', 'grand-canyon'];
+const sheet = order.map((slug) => {
+  const c = collections.find((x) => x.slug === slug);
+  if (!c) throw new Error(`Missing collection ${slug}`);
+  return c;
+});
+
+// Placement on a 2400 × 1160 table, in table units. Hand-placed, slightly loose.
+const layout: Record<string, { x: number; y: number; w: number; r: number; note: 'below' | 'right' | 'left' | 'above' }> = {
+  'source-to-sea': { x: 70, y: 90, w: 400, r: -1.4, note: 'below' },
+  himalaya: { x: 530, y: 300, w: 330, r: 1.1, note: 'below' },
+  landscape: { x: 930, y: 60, w: 560, r: -0.5, note: 'below' },
+  wildlife: { x: 190, y: 680, w: 380, r: 0.9, note: 'below' },
+  lifelines: { x: 680, y: 700, w: 470, r: -0.8, note: 'below' },
+  water: { x: 1270, y: 560, w: 300, r: 1.6, note: 'below' },
+  explore: { x: 1590, y: 120, w: 420, r: 0.6, note: 'below' },
+  planet: { x: 1650, y: 640, w: 360, r: -1.2, note: 'below' },
+  'grand-canyon': { x: 2040, y: 330, w: 320, r: 1.3, note: 'below' },
+};
+const TABLE_W = 2400;
+const TABLE_H = 1160;
+
+const total = String(sheet.length).padStart(2, '0');
+const frames = await Promise.all(
+  sheet.map(async (c, i) => {
+    const l = layout[c.slug]!;
+    return {
+      c,
+      i,
+      n: String(i + 1).padStart(2, '0'),
+      style: [
+        `--x:${((l.x / TABLE_W) * 100).toFixed(3)}%`,
+        `--y:${((l.y / TABLE_H) * 100).toFixed(3)}%`,
+        `--w:${((l.w / TABLE_W) * 100).toFixed(3)}%`,
+        `--r:${l.r}deg`,
+        `--ar:${c.photo.src.width}/${c.photo.src.height}`,
+      ].join(';'),
+      note: l.note,
+      loupe: await urlAt(c.photo.src, 1800),
+    };
+  }),
+);
+
+const lightboxItems: ViewerItem[] = await Promise.all(
+  sheet.map(async (c) => {
+    const s = await srcsetFor(c.photo.src, [800, 1400, 2000]);
+    return { name: c.name, href: c.href, alt: c.photo.alt, ...s, width: c.photo.src.width, height: c.photo.src.height };
+  }),
+);
+---
+
+<DaySection id="photography" class="photography" labelledby="photography-heading">
+  <div class="wrap sheet-head">
+    <p class="label" data-reveal>{photographySection.label}</p>
+    <h2 id="photography-heading" class="sheet-title" data-reveal style="--reveal-order:1">
+      {photographySection.heading}
+    </h2>
+    <p class="sheet-count" data-reveal style="--reveal-order:2" aria-hidden="true">
+      <span>{total}</span>
+    </p>
+  </div>
+
+  <div class="sheet" data-sheet>
+    <ol class="table" role="list" style={`--table-ar:${TABLE_W}/${TABLE_H}`}>
+      {
+        frames.map((f) => (
+          <li class:list={['frame', `note-${f.note}`]} style={f.style}>
+            <a
+              class="frame-photo"
+              href={f.c.href}
+              data-loupe-src={f.loupe}
+              data-lightbox-index={f.i}
+              aria-haspopup="dialog"
+              draggable="false"
+            >
+              <Picture
+                src={f.c.photo.src}
+                alt={f.c.photo.alt}
+                widths={[360, 560, 820, 1100]}
+                sizes="(min-width: 64rem) 26vw, 84vw"
+                formats={['avif', 'webp']}
+                loading="lazy"
+                draggable="false"
+              />
+              <svg class="grease" viewBox="0 0 200 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path
+                  d="M24 30 C 52 6, 156 2, 186 28 C 204 46, 199 108, 166 126 C 126 144, 46 141, 17 113 C -4 92, 3 50, 33 26 C 48 15, 66 11, 82 11"
+                  pathLength="1"
+                />
+              </svg>
+            </a>
+            <p class="note">
+              <span class="note-index">
+                {f.n}
+                <span class="note-of"> of {total}</span>
+              </span>
+              <a class="note-name" href={f.c.href}>
+                {f.c.name}
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="wrap sheet-foot">
+    <a class="text-link" href={photographySection.allLink.href}>
+      {photographySection.allLink.label}
+      <Arrow />
+    </a>
+  </div>
+
+  <Loupe />
+  <Lightbox items={lightboxItems} />
+</DaySection>
+
+<style>
+  .photography {
+    padding-block-end: var(--space-xl);
+  }
+  .sheet-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: var(--space-s) var(--gutter);
+  }
+  .sheet-head .label {
+    grid-column: 1 / -1;
+  }
+  .sheet-title {
+    font-size: var(--step-5);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .sheet-count {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    color: var(--accent);
+    padding-block-end: 0.6em;
+  }
+
+  /* The light table */
+  .sheet {
+    margin-block-start: var(--space-l);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    cursor: grab;
+    overscroll-behavior-x: contain;
+  }
+  .sheet::-webkit-scrollbar {
+    display: none;
+  }
+  :global(.is-panning) .sheet {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .table {
+    position: relative;
+    inline-size: clamp(1700px, 158vw, 2900px);
+    aspect-ratio: var(--table-ar);
+  }
+  .frame {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    inline-size: var(--w);
+    rotate: var(--r);
+  }
+  .frame-photo {
+    position: relative;
+    display: block;
+    padding: 0.55rem 0.55rem 1.6rem;
+    background: var(--brand-white);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 14px 28px -18px rgb(60 40 30 / 0.45);
+    transition:
+      translate var(--duration-base) var(--ease-light-out),
+      box-shadow var(--duration-base) var(--ease-light-out),
+      rotate var(--duration-base) var(--ease-light-out);
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .frame-photo :global(img) {
+    inline-size: 100%;
+    aspect-ratio: var(--ar);
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .frame-photo:hover,
+  .frame-photo:focus-visible {
+    translate: 0 -4px;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 26px 40px -22px rgb(60 40 30 / 0.55);
+  }
+  .grease {
+    position: absolute;
+    inset: -9% -7%;
+    inline-size: 114%;
+    block-size: 118%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .grease path {
+    fill: none;
+    stroke: var(--brand-rust);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset var(--duration-slow) var(--ease-light-out),
+      opacity 0s linear var(--duration-slow);
+  }
+  .frame-photo:hover .grease path,
+  .frame-photo:focus-visible .grease path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset var(--duration-slow) var(--ease-light-out),
+      opacity 0s;
+  }
+  .note {
+    position: absolute;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    white-space: nowrap;
+  }
+  .note-below .note {
+    top: calc(100% + 0.9rem);
+    left: 0.55rem;
+  }
+  .note-right .note {
+    left: calc(100% + 1.2rem);
+    bottom: 1.6rem;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .note-index {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .note-of {
+    display: none;
+  }
+  .note-name {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 0.8rem + 0.9vw, 1.9rem);
+    text-transform: capitalize;
+    line-height: 1;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 85%;
+    background-repeat: no-repeat;
+    transition: background-size var(--duration-base) var(--ease-light-out);
+  }
+  .note-name:hover,
+  .note-name:focus-visible {
+    background-size: 100% 1px;
+  }
+  .sheet-foot {
+    margin-block-start: var(--space-m);
+  }
+
+  /* Mobile: a full-bleed horizontal snap strip, one collection per frame. */
+  @media (max-width: 63.99rem) {
+    .sheet {
+      cursor: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+    }
+    .table {
+      display: flex;
+      gap: var(--space-s);
+      inline-size: max-content;
+      aspect-ratio: auto;
+      padding: var(--space-s) var(--gutter) var(--space-m);
+    }
+    .frame {
+      position: relative;
+      left: auto;
+      top: auto;
+      rotate: none;
+      inline-size: min(84vw, 34rem);
+      scroll-snap-align: start;
+    }
+    .frame-photo {
+      padding: 0;
+      box-shadow: none;
+      touch-action: pan-x pan-y;
+    }
+    .frame-photo :global(img) {
+      aspect-ratio: 4 / 5;
+    }
+    .frame-photo:hover,
+    .frame-photo:focus-visible {
+      translate: none;
+    }
+    .grease {
+      display: none;
+    }
+    .note,
+    .note-right .note {
+      position: static;
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block-start: 0.75rem;
+    }
+    .note-index {
+      order: 2;
+    }
+    .note-of {
+      display: inline;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grease path {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '@/scripts/day';
+
+  const sheet = document.querySelector<HTMLElement>('[data-sheet]');
+  if (sheet) {
+    // Desktop: drag the table to pan, gently, with a little glide on release.
+    let down = false;
+    let moved = false;
+    let startX = 0;
+    let startScroll = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let velocity = 0;
+    let glide = 0;
+    let suppressUntil = 0;
+    const root = document.documentElement;
+
+    sheet.addEventListener('dragstart', (e) => e.preventDefault());
+    sheet.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true;
+      moved = false;
+      startX = lastX = e.clientX;
+      lastT = performance.now();
+      startScroll = sheet.scrollLeft;
+      velocity = 0;
+      cancelAnimationFrame(glide);
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true;
+        root.classList.add('is-panning');
+      }
+      if (moved) {
+        sheet.scrollLeft = startScroll - dx;
+        const now = performance.now();
+        velocity = (e.clientX - lastX) / Math.max(1, now - lastT);
+        lastX = e.clientX;
+        lastT = now;
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      root.classList.remove('is-panning');
+      if (moved) suppressUntil = performance.now() + 80;
+      if (moved && !reducedMotion()) {
+        let v = velocity * 16;
+        const step = () => {
+          v *= 0.92;
+          sheet.scrollLeft -= v;
+          if (Math.abs(v) > 0.4) glide = requestAnimationFrame(step);
+        };
+        glide = requestAnimationFrame(step);
+      }
+    });
+
+    // A click that ends a drag, or a press-and-hold with the loupe, does not open a frame.
+    sheet.addEventListener(
+      'click',
+      (e) => {
+        const frame = (e.target as HTMLElement).closest<HTMLElement>('[data-lightbox-index]');
+        if (performance.now() < suppressUntil || frame?.dataset.loupeHeld === 'true') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (frame) delete frame.dataset.loupeHeld;
+          return;
+        }
+        if (frame && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+          e.preventDefault();
+          document.dispatchEvent(
+            new CustomEvent('lightbox:open', { detail: { index: Number(frame.dataset.lightboxIndex), from: frame } }),
+          );
+        }
+      },
+      true,
+    );
+  }
+</script>

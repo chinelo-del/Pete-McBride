@@ -1,0 +1,300 @@
+@import './tokens.css';
+
+/* ── Reset ─────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--header-height);
+  background: var(--tone-night);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: var(--leading-body);
+  color: var(--ink-dark);
+  background: var(--tone-first-light);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+img,
+picture,
+svg,
+video,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* ── Accessibility ─────────────────────────────────────── */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  top: var(--space-s);
+  left: var(--space-s);
+  z-index: 1000;
+  padding: var(--space-xs) var(--space-s);
+  background: var(--brand-black);
+  color: var(--brand-white);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+:focus-visible {
+  outline: 2px solid var(--focus, var(--brand-rust));
+  outline-offset: 3px;
+}
+[data-ink='light'] :focus-visible {
+  --focus: var(--brand-sand);
+}
+
+/* ── Day sections: each belongs to a time of day ─────────── */
+[data-tone='first-light'] { --tone: var(--tone-first-light); }
+[data-tone='morning'] { --tone: var(--tone-morning); }
+[data-tone='midday'] { --tone: var(--tone-midday); }
+[data-tone='golden-hour'] { --tone: var(--tone-golden-hour); }
+[data-tone='dusk'] { --tone: var(--tone-dusk); }
+[data-tone='lamplight'] { --tone: var(--tone-lamplight); }
+[data-tone='evening'] { --tone: var(--tone-evening); }
+[data-tone='late-evening'] { --tone: var(--tone-late-evening); }
+[data-tone='night'] { --tone: var(--tone-night); }
+
+[data-prev='first-light'] { --tone-prev: var(--tone-first-light); }
+[data-prev='morning'] { --tone-prev: var(--tone-morning); }
+[data-prev='midday'] { --tone-prev: var(--tone-midday); }
+[data-prev='golden-hour'] { --tone-prev: var(--tone-golden-hour); }
+[data-prev='dusk'] { --tone-prev: var(--tone-dusk); }
+[data-prev='lamplight'] { --tone-prev: var(--tone-lamplight); }
+[data-prev='evening'] { --tone-prev: var(--tone-evening); }
+[data-prev='late-evening'] { --tone-prev: var(--tone-late-evening); }
+[data-prev='night'] { --tone-prev: var(--tone-night); }
+
+[data-ink='dark'] {
+  --ink: var(--ink-dark);
+  --ink-muted: var(--ink-dark-muted);
+  --accent: var(--accent-on-light);
+  --rule: color-mix(in srgb, var(--ink-dark) 18%, transparent);
+  color: var(--ink);
+}
+[data-ink='light'] {
+  --ink: var(--ink-light);
+  --ink-muted: var(--ink-light-muted);
+  --accent: var(--accent-on-dark);
+  --rule: color-mix(in srgb, var(--ink-light) 20%, transparent);
+  color: var(--ink);
+}
+
+/*
+  The day passes as you scroll: each section's page background starts in the
+  previous section's light and settles into its own. This is the page background
+  itself, not decoration on an element. With reduced motion, tones change in steps.
+*/
+.day {
+  --blend: clamp(6rem, 18vh, 11rem);
+  position: relative;
+  background-color: var(--tone);
+  background-image: linear-gradient(to bottom, var(--tone-prev, var(--tone)) 0, var(--tone) var(--blend));
+  padding-block: calc(var(--blend) * 0.8 + var(--space-s)) var(--space-xl);
+}
+@media (prefers-reduced-motion: reduce) {
+  .day {
+    background-image: none;
+  }
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--max-width));
+  margin-inline: auto;
+}
+
+/* ── The three readable layers ─────────────────────────── */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  font-family: var(--font-body);
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.label::before {
+  content: '';
+  inline-size: 2.25rem;
+  block-size: 1px;
+  background: currentColor;
+}
+.label--plain::before {
+  display: none;
+}
+.headline {
+  font-size: var(--step-4);
+  line-height: var(--leading-display);
+  letter-spacing: -0.01em;
+}
+.supporting {
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-muted);
+  max-width: 38ch;
+}
+
+/* ── Calls to action ───────────────────────────────────── */
+.button {
+  --button-bg: var(--brand-rust);
+  --button-ink: var(--brand-white);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  min-height: 3rem;
+  padding: 0.85em 1.6em;
+  border-radius: 999px; /* the live site's pill buttons */
+  background: var(--button-bg);
+  color: var(--button-ink);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--duration-fast) var(--ease-light),
+    color var(--duration-fast) var(--ease-light);
+}
+.button:hover {
+  --button-bg: var(--brand-rust-deep);
+}
+[data-ink='light'] .button--quiet,
+.button--light {
+  --button-bg: var(--brand-cream);
+  --button-ink: var(--brand-black);
+}
+[data-ink='light'] .button--quiet:hover,
+.button--light:hover {
+  --button-bg: var(--brand-white);
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: 3rem;
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.text-link .arrow {
+  inline-size: 2.5rem;
+  transition: inline-size var(--duration-base) var(--ease-light-out);
+}
+.text-link:hover .arrow,
+.text-link:focus-visible .arrow {
+  inline-size: 3.5rem;
+}
+.arrow {
+  display: inline-block;
+  block-size: 0.6rem;
+  flex: none;
+}
+
+/* ── Reveal once on entering view (only when JS is running) ─ */
+.js [data-reveal] {
+  opacity: 0;
+  translate: 0 1.25rem;
+  transition:
+    opacity var(--duration-slow) var(--ease-light-out),
+    translate var(--duration-slow) var(--ease-light-out);
+  transition-delay: calc(var(--reveal-order, 0) * 90ms);
+}
+.js [data-reveal].is-in {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}
+
+/* Silence mode: text and interface fade away. */
+.is-silent .page-chrome {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-slow) var(--ease-light),
+    visibility 0s linear var(--duration-slow);
+}
+.page-chrome {
+  transition: opacity var(--duration-slow) var(--ease-light);
+}
+.is-scroll-locked {
+  overflow: hidden;
+}

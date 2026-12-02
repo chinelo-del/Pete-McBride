@@ -1,0 +1,117 @@
+---
+/** 07 Awards — evening. A field journal: a quiet year-first list with hairline rows. */
+import { Image } from 'astro:assets';
+import { awards } from '@/data/awards';
+import DaySection from './DaySection.astro';
+import Arrow from './Arrow.astro';
+---
+
+<DaySection id="awards" class="awards" labelledby="awards-heading">
+  <div class="wrap journal">
+    <div class="journal-intro">
+      <p class="label" data-reveal>{awards.label}</p>
+      <h2 id="awards-heading" class="journal-heading" data-reveal style="--reveal-order:1">{awards.heading}</h2>
+      <p class="supporting" data-reveal style="--reveal-order:2">{awards.supporting}</p>
+      <p class="nominated" data-reveal style="--reveal-order:3">
+        <span>{awards.nominated.label}</span>
+        <Image src={awards.nominated.badge} alt={awards.nominated.badgeAlt} width={100} height={55} loading="lazy" />
+      </p>
+    </div>
+
+    <div class="journal-list">
+      <ol class="entries" role="list">
+        {
+          awards.items.map((a, i) => (
+            <li class="entry" data-reveal style={`--reveal-order:${i}`}>
+              <span class="year">{a.year}</span>
+              <span class="entry-text">{a.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <a class="text-link" href={awards.link.href}>
+        {awards.link.label}
+        <Arrow />
+      </a>
+    </div>
+  </div>
+</DaySection>
+
+<style>
+  .journal {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-xl) var(--gutter);
+    align-items: start;
+  }
+  .journal-intro {
+    grid-column: 1 / span 5;
+    display: grid;
+    gap: var(--space-m);
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+  }
+  .journal-heading {
+    font-size: var(--step-3);
+    line-height: 1.12;
+  }
+  .nominated {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-block-start: var(--space-s);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .nominated :global(img) {
+    block-size: 2.6rem;
+    inline-size: auto;
+  }
+  .journal-list {
+    grid-column: 7 / span 6;
+    display: grid;
+    gap: var(--space-l);
+    justify-items: start;
+  }
+  .entries {
+    inline-size: 100%;
+    border-top: 1px solid var(--rule);
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--space-m);
+    align-items: baseline;
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--rule);
+  }
+  .year {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: lining-nums;
+  }
+  .entry-text {
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 63.99rem) {
+    .journal-intro,
+    .journal-list {
+      grid-column: 1 / -1;
+      position: static;
+    }
+  }
+  @media (max-width: 30rem) {
+    .entry {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+  }
+</style>

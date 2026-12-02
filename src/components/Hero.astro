@@ -1,0 +1,211 @@
+---
+import { getImage } from 'astro:assets';
+import { hero } from '@/data/hero';
+import portraitCrop from '@/assets/photos/first-light-aspen-mountain-portrait.jpg';
+import DaySection from './DaySection.astro';
+import Arrow from './Arrow.astro';
+
+// Separate art-directed crops for desktop (3:2) and mobile (3:4).
+const desktopWidths = [960, 1440, 2000];
+const mobileWidths = [480, 750, 1000];
+const make = async (src: typeof portraitCrop, widths: number[], format: 'avif' | 'webp' | 'jpg') =>
+  (await Promise.all(widths.map((w) => getImage({ src, width: w, format, quality: format === 'avif' ? 60 : 76 }))))
+    .map((r, i) => `${r.src} ${widths[i]}w`)
+    .join(', ');
+const desktop = { avif: await make(hero.photo.src, desktopWidths, 'avif'), webp: await make(hero.photo.src, desktopWidths, 'webp') };
+const mobile = { avif: await make(portraitCrop, mobileWidths, 'avif'), webp: await make(portraitCrop, mobileWidths, 'webp') };
+const fallback = await getImage({ src: hero.photo.src, width: 1440, format: 'jpg', quality: 78 });
+---
+
+<DaySection id="top" bare class="hero" labelledby="hero-heading">
+  <div class="hero-media" data-hero-media>
+    <picture>
+      <source media="(max-width: 47.99rem)" type="image/avif" srcset={mobile.avif} sizes="100vw" />
+      <source media="(max-width: 47.99rem)" type="image/webp" srcset={mobile.webp} sizes="100vw" />
+      <source type="image/avif" srcset={desktop.avif} sizes="100vw" />
+      <source type="image/webp" srcset={desktop.webp} sizes="100vw" />
+      <img
+        src={fallback.src}
+        alt={hero.photo.alt}
+        width={hero.photo.src.width}
+        height={hero.photo.src.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="hero-img"
+      />
+    </picture>
+  </div>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="hero-content">
+    <h1 id="hero-heading" class="hero-heading">
+      {hero.headingLines.map((line) => <span class="line">{line}</span>)}
+    </h1>
+    <a class="hero-cta" href={hero.cta.href}>
+      <span>{hero.cta.label}</span>
+      <Arrow class="hero-arrow" />
+    </a>
+  </div>
+</DaySection>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    min-block-size: 100vh;
+    min-block-size: 100svh;
+    overflow: hidden;
+    background: var(--brand-black);
+    color: var(--brand-white);
+    isolation: isolate;
+  }
+  .hero-media {
+    position: absolute;
+    inset: -4% 0 0;
+    z-index: -2;
+    will-change: transform;
+  }
+  .hero-media picture {
+    block-size: 100%;
+  }
+  .hero-img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+  /* First light: the image rises from shadow to full exposure once, then stays still. */
+  .js .hero-img {
+    filter: brightness(0.18) saturate(0.6);
+    transition: filter var(--duration-slow) var(--ease-light);
+  }
+  .js .hero.is-lit .hero-img {
+    filter: none;
+  }
+  .js .hero.is-lit .hero-img {
+    transition-duration: 800ms;
+  }
+  /* Legibility only: deepens the dark ridges under the heading. */
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.12) 55%, rgb(0 0 0 / 0) 75%);
+  }
+
+  .hero-content {
+    align-self: end;
+    display: grid;
+    gap: var(--space-l);
+    padding: calc(var(--header-height) + var(--space-xl)) var(--gutter) clamp(3rem, 9vh, 6rem);
+    max-inline-size: var(--max-width);
+  }
+  .hero-heading {
+    font-size: clamp(2.5rem, 1.2rem + 5.6vw, 7.4rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-wrap: initial;
+  }
+  .line {
+    display: block;
+  }
+  .js .line {
+    opacity: 0;
+    translate: 0 0.35em;
+    transition:
+      opacity var(--duration-slow) var(--ease-light-out),
+      translate var(--duration-slow) var(--ease-light-out);
+  }
+  .js .hero.is-lit .line {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .js .hero.is-lit .line:nth-child(1) { transition-delay: 250ms; }
+  .js .hero.is-lit .line:nth-child(2) { transition-delay: 380ms; }
+  .js .hero.is-lit .line:nth-child(3) { transition-delay: 510ms; }
+
+  .hero-cta {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    min-block-size: 3rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .hero-cta :global(.hero-arrow) {
+    inline-size: 3.5rem;
+    transition: inline-size var(--duration-base) var(--ease-light-out);
+  }
+  .hero-cta:hover :global(.hero-arrow),
+  .hero-cta:focus-visible :global(.hero-arrow) {
+    inline-size: 5rem;
+  }
+  .hero-cta:focus-visible {
+    outline-color: var(--brand-white);
+  }
+
+  @media (max-width: 47.99rem) {
+    .hero-img {
+      object-position: 50% 50%;
+    }
+    .hero-heading .line {
+      display: inline;
+    }
+    .hero-heading .line::after {
+      content: ' ';
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .hero-img,
+    .js .line {
+      filter: none;
+      opacity: 1;
+      translate: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '@/scripts/day';
+
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const media = document.querySelector<HTMLElement>('[data-hero-media]');
+  const img = hero?.querySelector<HTMLImageElement>('.hero-img');
+  if (hero && img) {
+    const light = () => requestAnimationFrame(() => hero.classList.add('is-lit'));
+    if (img.complete) light();
+    else {
+      img.addEventListener('load', light, { once: true });
+      img.addEventListener('error', light, { once: true });
+      window.setTimeout(light, 2500);
+    }
+  }
+
+  // A very gentle shift of the hero image while it is in view. Nothing else moves on scroll.
+  if (hero && media && !reducedMotion()) {
+    let visible = true;
+    let ticking = false;
+    new IntersectionObserver(([e]) => (visible = !!e?.isIntersecting)).observe(hero);
+    const shift = () => {
+      ticking = false;
+      if (!visible) return;
+      media.style.transform = `translate3d(0, ${(window.scrollY * 0.12).toFixed(1)}px, 0)`;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(shift);
+        }
+      },
+      { passive: true },
+    );
+  }
+</script>

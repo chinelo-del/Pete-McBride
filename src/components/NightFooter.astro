@@ -1,0 +1,461 @@
+---
+/**
+ * 10 Night — the newsletter beneath the stars, then the footer.
+ * The form posts to Pete's existing Mailchimp list. It never fakes success:
+ * the message shown is Mailchimp's own reply, or the form opens Mailchimp's page.
+ */
+import { Image, Picture } from 'astro:assets';
+import { newsletter } from '@/data/newsletter';
+import { footer } from '@/data/footer';
+import { site, newLabels } from '@/data/site';
+import DaySection from './DaySection.astro';
+import SocialLinks from './SocialLinks.astro';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  /** The newsletter sits inside <main>; the footer follows it as the page's contentinfo. */
+  part: 'newsletter' | 'footer';
+}
+const { part } = Astro.props;
+---
+
+{part === 'newsletter' && (
+<DaySection id="newsletter" class="night" labelledby="newsletter-heading" bare>
+  <div class="sky" aria-hidden="true">
+    <Picture
+      src={newsletter.photo.src}
+      alt=""
+      widths={[640, 1000, 1600]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      loading="lazy"
+      class="sky-img"
+    />
+  </div>
+
+  <div class="wrap signup">
+    <div class="signup-text">
+      <p class="label" data-reveal>{newsletter.label}</p>
+      <h2 id="newsletter-heading" class="signup-heading" data-reveal style="--reveal-order:1">{newsletter.heading}</h2>
+      <p class="supporting" data-reveal style="--reveal-order:2">{newsletter.body}</p>
+    </div>
+
+    <form
+      class="signup-form"
+      action={newsletter.action}
+      method="post"
+      target="_blank"
+      novalidate
+      data-newsletter
+      data-hosted={newsletter.hosted}
+      aria-labelledby="form-title"
+    >
+      <h3 id="form-title" class="form-title">{newsletter.formTitle}</h3>
+      <p class="required-note"><span aria-hidden="true">*</span> {newsletter.requiredNote}</p>
+      {
+        newsletter.fields.map((f) => (
+          <div class="field">
+            <label for={f.id}>
+              {f.label}
+              {f.required && <span class="asterisk" aria-hidden="true"> *</span>}
+            </label>
+            <input
+              id={f.id}
+              name={f.name}
+              type={f.type}
+              autocomplete={f.autocomplete}
+              required={f.required}
+              aria-required={f.required ? 'true' : undefined}
+              aria-describedby={f.required ? `${f.id}-error` : undefined}
+              inputmode={f.type === 'email' ? 'email' : undefined}
+              spellcheck="false"
+            />
+            {f.required && <p class="field-error" id={`${f.id}-error`} data-error hidden />}
+          </div>
+        ))
+      }
+      <input type="hidden" name="tags" value={newsletter.tags} />
+      <div class="honeypot" aria-hidden="true">
+        <input type="text" name={newsletter.honeypot} tabindex="-1" value="" autocomplete="off" />
+      </div>
+      <button class="button button--light submit" type="submit" data-submit>
+        <span data-submit-label>{newsletter.submit}</span>
+      </button>
+      <p class="form-status" role="status" aria-live="polite" data-status></p>
+    </form>
+  </div>
+</DaySection>
+)}
+
+{part === 'footer' && (
+<footer class="site-footer" data-tone="night" data-ink="light">
+    <div class="wrap footer-grid">
+      <a class="moon-logo" href="https://petemcbride.com">
+        <Image src={site.logo} alt={site.logoAlt} width={150} height={99} loading="lazy" />
+      </a>
+      {
+        footer.columns.map((col) => (
+          <nav class="footer-col" aria-label={col.heading}>
+            <h3 class="footer-heading">{col.heading}</h3>
+            <ul role="list">
+              {col.links.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    target={l.external ? '_blank' : undefined}
+                    rel={l.external ? 'noopener noreferrer' : undefined}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+      <div class="footer-col">
+        <h3 class="footer-heading">{footer.followHeading}</h3>
+        <SocialLinks class="footer-social" />
+      </div>
+    </div>
+    <div class="wrap footer-base">
+      <p>{footer.copyright}</p>
+      <p class="legal">
+        {
+          footer.legal.map((l, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true"> | </span>}
+              <a href={l.href}>{l.label}</a>
+            </>
+          ))
+        }
+      </p>
+      <a class="to-top" href="#top">
+        <span class="to-top-sun" aria-hidden="true"></span>
+        {newLabels.backToTop}
+        <Arrow direction="up" class="to-top-arrow" />
+      </a>
+    </div>
+</footer>
+)}
+
+<style>
+  .night {
+    position: relative;
+    isolation: isolate;
+    background: var(--tone-night);
+    background-image: linear-gradient(to bottom, var(--tone-late-evening), var(--tone-night) 12rem);
+    padding-block-start: clamp(7rem, 22vh, 14rem);
+  }
+  .sky {
+    position: absolute;
+    inset: clamp(5rem, 14vh, 10rem) 0 auto;
+    block-size: min(100vh, 62rem);
+    z-index: -1;
+  }
+  .sky :global(picture) {
+    block-size: 100%;
+  }
+  .sky :global(.sky-img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 70%;
+  }
+  /* Legibility only: the sky meets the night tone at its edges. */
+  .sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, var(--tone-night) 0, rgb(12 13 16 / 0) 22%, rgb(12 13 16 / 0) 70%, var(--tone-night) 100%),
+      linear-gradient(to right, rgb(12 13 16 / 0.82), rgb(12 13 16 / 0.2) 60%);
+  }
+
+  .signup {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-l) var(--gutter);
+    align-items: start;
+    min-block-size: min(84vh, 52rem);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .signup-text {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: var(--space-m);
+  }
+  .signup-heading {
+    font-size: var(--step-5);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+  .signup-form {
+    grid-column: 8 / span 5;
+    display: grid;
+    gap: var(--space-m);
+    padding-block-start: var(--space-xl);
+  }
+  .form-title {
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .required-note {
+    font-size: var(--step--2);
+    color: var(--ink-muted);
+  }
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .field label {
+    font-size: var(--step--2);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .field input {
+    min-block-size: 3rem;
+    padding: 0.5rem 0;
+    border: 0;
+    border-bottom: 1px solid rgb(247 240 235 / 0.45);
+    background: transparent;
+    color: var(--ink-light);
+    font-size: var(--step-1);
+    border-radius: 0;
+    transition: border-color var(--duration-fast) var(--ease-light);
+  }
+  .field input:focus {
+    outline: none;
+    border-bottom-color: var(--ink-light);
+    box-shadow: 0 1px 0 0 var(--ink-light);
+  }
+  .field input[aria-invalid='true'] {
+    border-bottom-color: #f2a594;
+    box-shadow: 0 1px 0 0 #f2a594;
+  }
+  .field-error {
+    font-size: var(--step--1);
+    color: #f2a594;
+  }
+  .honeypot {
+    position: absolute;
+    left: -5000px;
+  }
+  .submit {
+    justify-self: start;
+    margin-block-start: var(--space-2xs);
+  }
+  .submit[aria-busy='true'] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .form-status {
+    min-block-size: 1.5em;
+    font-size: var(--step-0);
+  }
+  .form-status[data-kind='error'] {
+    color: #f2a594;
+  }
+  .form-status a {
+    text-decoration: underline;
+  }
+
+  /* Footer */
+  .site-footer {
+    padding-block: var(--space-xl) var(--space-l);
+    background: var(--tone-night);
+    box-shadow: inset 0 1px 0 var(--rule);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr repeat(4, 1fr);
+    gap: var(--space-l) var(--gutter);
+  }
+  /* The original logo rests on a cream disc — the moon of the page's night. */
+  .moon-logo {
+    display: grid;
+    place-items: center;
+    inline-size: clamp(7rem, 9vw, 8.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--brand-cream);
+    transition: background-color var(--duration-base) var(--ease-light);
+  }
+  .moon-logo:hover {
+    background: var(--brand-white);
+  }
+  .moon-logo :global(img) {
+    inline-size: 62%;
+  }
+  .footer-heading {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+    margin-block-end: var(--space-xs);
+  }
+  .footer-col a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    transition: color var(--duration-fast) var(--ease-light);
+  }
+  .footer-col a:hover {
+    color: var(--ink);
+  }
+  .footer-col :global(.footer-social) {
+    --social-knock: var(--tone-night);
+    margin-inline-start: -0.6rem;
+  }
+  .footer-col :global(.footer-social a) {
+    color: var(--ink);
+  }
+  .footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-m);
+    border-top: 1px solid var(--rule);
+    font-size: var(--step--2);
+    color: var(--ink-muted);
+  }
+  .legal a:hover {
+    color: var(--ink);
+  }
+  .to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: 3rem;
+    margin-inline-start: auto;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .to-top-sun {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 50%;
+    background: var(--brand-sand);
+    box-shadow: 0 0 0 4px rgb(226 216 207 / 0.15);
+  }
+  .to-top :global(.to-top-arrow) {
+    inline-size: 1.25rem;
+  }
+
+  @media (max-width: 63.99rem) {
+    .signup-text,
+    .signup-form {
+      grid-column: 1 / -1;
+    }
+    .signup-form {
+      padding-block-start: 0;
+    }
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .moon-logo {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 30rem) {
+    .to-top {
+      margin-inline-start: 0;
+    }
+  }
+</style>
+
+<script>
+  import { newLabels } from '@/data/site';
+
+  const form = document.querySelector<HTMLFormElement>('[data-newsletter]');
+  if (form) {
+    const email = form.querySelector<HTMLInputElement>('input[name="EMAIL"]');
+    const error = form.querySelector<HTMLElement>('[data-error]');
+    const status = form.querySelector<HTMLElement>('[data-status]');
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    const setError = (msg: string) => {
+      if (!email || !error) return;
+      email.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      error.textContent = msg;
+      error.hidden = !msg;
+    };
+    const validate = (): boolean => {
+      const v = email?.value.trim() ?? '';
+      if (!v) setError(newLabels.emailRequired);
+      else if (!EMAIL_RE.test(v)) setError(newLabels.emailInvalid);
+      else setError('');
+      return !!v && EMAIL_RE.test(v);
+    };
+    email?.addEventListener('blur', () => email.value && validate());
+    email?.addEventListener('input', () => email.getAttribute('aria-invalid') === 'true' && validate());
+
+    /** Mailchimp's own message, as plain text (it may contain markup). */
+    const plain = (html: string) => {
+      const d = document.createElement('div');
+      d.innerHTML = html.replace(/^\d+ - /, '');
+      return d.textContent ?? '';
+    };
+
+    form.addEventListener('submit', (e) => {
+      if (!validate()) {
+        e.preventDefault();
+        email?.focus();
+        return;
+      }
+      // Try Mailchimp's JSONP endpoint so the reply shows in the page.
+      // If it cannot be reached, the form falls back to Mailchimp's own page in a new tab.
+      e.preventDefault();
+      if (!status || !submit) return;
+      const cb = `mc_${Date.now()}`;
+      const params = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+      params.set('c', cb);
+      const url = `${form.action.replace('/post?', '/post-json?')}&${params.toString()}`;
+      const script = document.createElement('script');
+      const w = window as unknown as Record<string, unknown>;
+      let done = false;
+      submit.setAttribute('aria-busy', 'true');
+      status.dataset.kind = '';
+      status.textContent = newLabels.sending;
+
+      const finish = () => {
+        done = true;
+        submit.removeAttribute('aria-busy');
+        script.remove();
+        delete w[cb];
+      };
+      w[cb] = (res: { result: string; msg: string }) => {
+        finish();
+        status.dataset.kind = res.result === 'success' ? 'success' : 'error';
+        status.textContent = plain(res.msg);
+        if (res.result === 'success') form.reset();
+      };
+      const fallback = () => {
+        if (done) return;
+        finish();
+        status.dataset.kind = 'error';
+        status.textContent = `${newLabels.networkError} `;
+        const a = document.createElement('a');
+        a.href = form.dataset.hosted ?? form.action;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = submit.textContent?.trim() ?? '';
+        status.appendChild(a);
+      };
+      script.onerror = fallback;
+      window.setTimeout(fallback, 8000);
+      script.src = url;
+      document.body.appendChild(script);
+    });
+  }
+</script>

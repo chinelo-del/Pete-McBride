@@ -1,0 +1,37 @@
+---
+/** A fine drawn arrow whose shaft stretches with its container. Hand-written SVG. */
+interface Props {
+  class?: string;
+  direction?: 'right' | 'left' | 'up';
+}
+const { class: className, direction = 'right' } = Astro.props;
+---
+
+<svg
+  class:list={['arrow', `arrow--${direction}`, className]}
+  height="10"
+  aria-hidden="true"
+  focusable="false"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.25"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="0" y1="5" x2="100%" y2="5" vector-effect="non-scaling-stroke"></line>
+  <svg x="100%" y="0" overflow="visible">
+    <path d="M-6 0.75 L-0.6 5 L-6 9.25"></path>
+  </svg>
+</svg>
+
+<style>
+  .arrow {
+    overflow: visible;
+  }
+  .arrow--left {
+    transform: scaleX(-1);
+  }
+  .arrow--up {
+    transform: rotate(-90deg);
+  }
+</style>

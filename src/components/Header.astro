@@ -1,0 +1,692 @@
+---
+import { Image, Picture } from 'astro:assets';
+import { primaryNav, fineArtPrints } from '@/data/navigation';
+import { collections } from '@/data/collections';
+import { site, newLabels } from '@/data/site';
+import SocialLinks from './SocialLinks.astro';
+---
+
+<header class="site-header page-chrome" data-header data-solid="false" data-hidden="false" data-chrome-ink="dark">
+  <div class="bar">
+    <a class="logo" href="https://petemcbride.com">
+      <Image src={site.logo} alt={site.logoAlt} width={150} height={99} loading="eager" fetchpriority="high" />
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary">
+      <ul class="menu" role="list">
+        {
+          primaryNav.map((item) => (
+            <li class:list={['menu-item', item.children && 'has-children', item.panel && 'has-panel']} data-menu-item>
+              <a class="menu-link" href={item.href}>
+                {item.label}
+              </a>
+              {item.children && (
+                <button
+                  class="sub-toggle"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`sub-${item.id}`}
+                  aria-label={item.label}
+                  data-sub-toggle
+                >
+                  <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" focusable="false">
+                    <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" />
+                  </svg>
+                </button>
+              )}
+              {item.panel === 'collections' ? (
+                <div class="panel" id={`sub-${item.id}`} data-sub>
+                  <div class="panel-inner">
+                    <ul class="panel-list" role="list">
+                      {collections.map((c, i) => (
+                        <li>
+                          <a href={c.href} data-preview={i}>
+                            <span class="panel-index">{String(i + 1).padStart(2, '0')}</span>
+                            <span class="panel-name">{c.name}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <div class="panel-preview" aria-hidden="true">
+                      {collections.map((c, i) => (
+                        <Picture
+                          src={c.photo.src}
+                          alt=""
+                          widths={[480, 760]}
+                          sizes="(min-width: 64rem) 34vw, 0px"
+                          formats={['avif', 'webp']}
+                          loading="lazy"
+                          class="panel-photo"
+                          data-preview-photo={i}
+                          data-active={i === 0 ? 'true' : 'false'}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                item.children && (
+                  <ul class="dropdown" id={`sub-${item.id}`} role="list" data-sub>
+                    {item.children.map((child) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          target={child.external ? '_blank' : undefined}
+                          rel={child.external ? 'noopener noreferrer' : undefined}
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <button class="silence-toggle" type="button" aria-pressed="false" data-silence-toggle>
+        <span class="silence-mark" aria-hidden="true"></span>
+        {newLabels.silence}
+      </button>
+      <SocialLinks class="header-social" />
+      <a class="prints" href={fineArtPrints.href}>{fineArtPrints.label}</a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+        <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
+        <span class="visually-hidden">{newLabels.menuOpen}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label={newLabels.menuOpen} hidden data-mobile-menu>
+  <div class="mm-top">
+    <a class="logo" href="https://petemcbride.com">
+      <Image src={site.logo} alt={site.logoAlt} width={150} height={99} loading="lazy" />
+    </a>
+    <button class="mm-close" type="button" data-menu-close>
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.4" />
+      </svg>
+      <span class="visually-hidden">{newLabels.menuClose}</span>
+    </button>
+  </div>
+  <nav aria-label="Primary" class="mm-nav">
+    <ul role="list">
+      {
+        primaryNav.map((item) => (
+          <li class="mm-item">
+            <a class="mm-link" href={item.href}>
+              {item.label}
+            </a>
+            {item.panel === 'collections' ? (
+              <ul class="mm-collections" role="list">
+                {collections.map((c, i) => (
+                  <li>
+                    <a href={c.href}>
+                      <Picture
+                        src={c.photo.src}
+                        alt=""
+                        widths={[320, 560]}
+                        sizes="62vw"
+                        formats={['avif', 'webp']}
+                        loading="lazy"
+                      />
+                      <span class="mm-col-name">
+                        <span class="mm-col-index">{String(i + 1).padStart(2, '0')}</span>
+                        {c.name}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              item.children && (
+                <ul class="mm-sub" role="list">
+                  {item.children.map((child) => (
+                    <li>
+                      <a
+                        href={child.href}
+                        target={child.external ? '_blank' : undefined}
+                        rel={child.external ? 'noopener noreferrer' : undefined}
+                      >
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="mm-foot">
+    <a class="button" href={fineArtPrints.href}>{fineArtPrints.label}</a>
+    <SocialLinks />
+  </div>
+</div>
+
+<style>
+  .site-header {
+    --chrome: transparent;
+    --chrome-ink: var(--ink-dark);
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    color: var(--chrome-ink);
+    background: var(--chrome);
+    transition:
+      background-color var(--duration-slow) var(--ease-light),
+      color var(--duration-slow) var(--ease-light),
+      translate var(--duration-base) var(--ease-light-out),
+      opacity var(--duration-slow) var(--ease-light);
+  }
+  .site-header[data-solid='true'] {
+    --chrome: var(--header-tone, var(--tone-first-light));
+    box-shadow: 0 1px 0 color-mix(in srgb, currentColor 10%, transparent);
+  }
+  .site-header[data-hidden='true'] {
+    translate: 0 -100%;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    block-size: var(--header-height);
+    padding-inline: var(--gutter);
+  }
+  .logo {
+    flex: none;
+    display: block;
+  }
+  .logo img {
+    inline-size: clamp(64px, 5.5vw, 84px);
+    block-size: auto;
+  }
+
+  /* Desktop navigation */
+  .nav-desktop {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+  .menu {
+    display: flex;
+    gap: clamp(0.5rem, 1.6vw, 1.75rem);
+  }
+  .menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .menu-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 3rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 calc(50% + 0.8em);
+    background-repeat: no-repeat;
+    transition: background-size var(--duration-base) var(--ease-light-out);
+  }
+  .menu-link:hover,
+  .menu-item[data-open='true'] > .menu-link {
+    background-size: 100% 1px;
+  }
+  .sub-toggle {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 3rem;
+  }
+  .sub-toggle svg {
+    transition: rotate var(--duration-base) var(--ease-light-out);
+  }
+  .menu-item[data-open='true'] .sub-toggle svg {
+    rotate: 180deg;
+  }
+
+  .dropdown,
+  .panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 -0.4rem;
+    transition:
+      opacity var(--duration-fast) var(--ease-light),
+      translate var(--duration-fast) var(--ease-light),
+      visibility 0s linear var(--duration-fast);
+  }
+  .dropdown {
+    left: -1.25rem;
+    min-inline-size: 15rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--tone-midday);
+    color: var(--ink-dark);
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
+  }
+  .dropdown a {
+    display: block;
+    padding-block: 0.6rem;
+    font-size: 0.9375rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink-dark) 10%, transparent);
+  }
+  .dropdown li:last-child a {
+    border-bottom: 0;
+  }
+  .dropdown a:hover {
+    color: var(--brand-rust);
+  }
+  .menu-item[data-open='true'] > .dropdown,
+  .menu-item[data-open='true'] > .panel {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+
+  /* Photography panel: names beside their photographs */
+  .has-panel {
+    position: static;
+  }
+  .panel {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background: var(--tone-midday);
+    color: var(--ink-dark);
+    box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.45);
+  }
+  .panel-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-xl);
+    width: min(100% - 2 * var(--gutter), 72rem);
+    margin-inline: auto;
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .panel-list {
+    columns: 1;
+  }
+  .panel-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding-block: 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1rem + 1.4vw, 2.4rem);
+    font-weight: 300;
+    line-height: 1.15;
+    text-transform: capitalize;
+    color: color-mix(in srgb, var(--ink-dark) 55%, transparent);
+    transition: color var(--duration-fast) var(--ease-light);
+  }
+  .panel-list a:hover,
+  .panel-list a:focus-visible,
+  .panel-list a[data-active='true'] {
+    color: var(--ink-dark);
+  }
+  .panel-index {
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    letter-spacing: 0.2em;
+    color: var(--brand-rust);
+  }
+  .panel-preview {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    align-self: center;
+    overflow: hidden;
+    background: var(--tone-first-light);
+  }
+  .panel-preview :global(.panel-photo),
+  .panel-preview :global(.panel-photo img) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .panel-preview :global(.panel-photo) {
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-light);
+  }
+  .panel-preview :global(.panel-photo[data-active='true']) {
+    opacity: 1;
+  }
+
+  /* Right-hand actions */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-inline-start: auto;
+  }
+  .silence-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .silence-mark {
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    transition: background-color var(--duration-fast) var(--ease-light);
+  }
+  .silence-toggle:hover .silence-mark,
+  .silence-toggle[aria-pressed='true'] .silence-mark {
+    background: currentColor;
+  }
+  .prints {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0 1.3rem;
+    border-radius: 999px;
+    background: var(--brand-rust);
+    color: var(--brand-white);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    transition: background-color var(--duration-fast) var(--ease-light);
+  }
+  .prints:hover {
+    background: var(--brand-rust-deep);
+  }
+  .menu-button {
+    display: none;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+  }
+  .menu-lines {
+    display: grid;
+    gap: 7px;
+    inline-size: 26px;
+  }
+  .menu-lines span {
+    block-size: 1.3px;
+    background: currentColor;
+  }
+  .menu-lines span:last-child {
+    inline-size: 70%;
+    justify-self: end;
+  }
+
+  @media (max-width: 79.99rem) {
+    .header-social {
+      display: none;
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .nav-desktop,
+    .prints {
+      display: none;
+    }
+    .menu-button {
+      display: grid;
+    }
+    .actions {
+      gap: 0;
+    }
+  }
+
+  /* Mobile menu: full screen, large type */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--tone-midday);
+    color: var(--ink-dark);
+    padding: 0 var(--gutter) var(--space-xl);
+  }
+  .mobile-menu:not([hidden]) {
+    animation: mm-in var(--duration-base) var(--ease-light-out);
+  }
+  @keyframes mm-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .mm-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    block-size: var(--header-height);
+  }
+  .mm-close {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+  }
+  .mm-nav > ul {
+    display: grid;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+  }
+  .mm-link {
+    display: flex;
+    align-items: center;
+    min-block-size: 3rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 9vw, 3.25rem);
+    font-weight: 300;
+    line-height: 1.05;
+  }
+  .mm-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  .mm-sub a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 3rem;
+    font-size: 0.9375rem;
+    color: var(--ink-dark-muted);
+  }
+  .mm-collections {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.5rem var(--gutter) 0.75rem;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .mm-collections::-webkit-scrollbar {
+    display: none;
+  }
+  .mm-collections li {
+    flex: 0 0 62vw;
+    max-inline-size: 18rem;
+    scroll-snap-align: start;
+  }
+  .mm-collections a {
+    display: block;
+  }
+  .mm-collections :global(img) {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    inline-size: 100%;
+  }
+  .mm-col-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-block-size: 3rem;
+    padding-block-start: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    text-transform: capitalize;
+  }
+  .mm-col-index {
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    letter-spacing: 0.2em;
+    color: var(--brand-rust);
+  }
+  .mm-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block-start: var(--space-l);
+    border-top: 1px solid color-mix(in srgb, var(--ink-dark) 14%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header[data-hidden='true'] {
+      translate: 0 -100%;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { onSectionChange, trapFocus, lockScroll } from '@/scripts/day';
+
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+
+  if (header) {
+    // Solid once scrolled; hidden on scroll down, back on scroll up.
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      header.dataset.solid = y > 12 ? 'true' : 'false';
+      const anyOpen = header.querySelector('[data-open="true"]') || header.contains(document.activeElement);
+      if (y > lastY + 4 && y > 240 && !anyOpen) header.dataset.hidden = 'true';
+      else if (y < lastY - 4 || y < 240) header.dataset.hidden = 'false';
+      lastY = y;
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+    header.addEventListener('focusin', () => (header.dataset.hidden = 'false'));
+
+    // Solid header takes the light of the current section. Dark sections use the
+    // brand sand so the original (dark) logo always stays legible.
+    onSectionChange((s) => {
+      const tone = s.ink === 'light' ? 'var(--brand-sand)' : `var(--tone-${s.tone})`;
+      header.style.setProperty('--header-tone', tone);
+    });
+
+    // Dropdowns: hover on pointer devices, click/keyboard everywhere.
+    const items = Array.from(header.querySelectorAll<HTMLElement>('[data-menu-item]'));
+    const setOpen = (item: HTMLElement, open: boolean) => {
+      item.dataset.open = open ? 'true' : 'false';
+      item.querySelector('[data-sub-toggle]')?.setAttribute('aria-expanded', String(open));
+    };
+    const closeAll = (except?: HTMLElement) => items.forEach((i) => i !== except && setOpen(i, false));
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    items.forEach((item) => {
+      const toggle = item.querySelector<HTMLButtonElement>('[data-sub-toggle]');
+      if (!toggle) return;
+      let timer = 0;
+      item.addEventListener('pointerenter', () => {
+        if (!canHover.matches) return;
+        window.clearTimeout(timer);
+        closeAll(item);
+        setOpen(item, true);
+      });
+      item.addEventListener('pointerleave', () => {
+        if (!canHover.matches) return;
+        timer = window.setTimeout(() => setOpen(item, false), 180);
+      });
+      toggle.addEventListener('click', () => {
+        const open = item.dataset.open !== 'true';
+        closeAll(item);
+        setOpen(item, open);
+        if (open) item.querySelector<HTMLElement>('[data-sub] a')?.focus();
+      });
+      item.addEventListener('focusout', (e) => {
+        if (!item.contains(e.relatedTarget as Node)) setOpen(item, false);
+      });
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && item.dataset.open === 'true') {
+          setOpen(item, false);
+          toggle.focus();
+        }
+      });
+    });
+
+    // Photography panel: hovering or focusing a name shows its photograph.
+    const panel = header.querySelector<HTMLElement>('.panel');
+    if (panel) {
+      const names = Array.from(panel.querySelectorAll<HTMLElement>('[data-preview]'));
+      const photos = Array.from(panel.querySelectorAll<HTMLElement>('[data-preview-photo]'));
+      const show = (i: string) => {
+        photos.forEach((p) => (p.dataset.active = p.dataset.previewPhoto === i ? 'true' : 'false'));
+        names.forEach((n) => (n.dataset.active = n.dataset.preview === i ? 'true' : 'false'));
+      };
+      names.forEach((n) => {
+        const i = n.dataset.preview ?? '0';
+        n.addEventListener('pointerenter', () => show(i));
+        n.addEventListener('focus', () => show(i));
+      });
+    }
+  }
+
+  // Mobile menu: full screen, focus trapped, Escape closes, body scroll locked.
+  if (menu && openBtn && closeBtn) {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+      else trapFocus(menu, e);
+    };
+    const open = () => {
+      menu.hidden = false;
+      openBtn.setAttribute('aria-expanded', 'true');
+      lockScroll(true);
+      document.addEventListener('keydown', onKey);
+      closeBtn.focus();
+    };
+    const close = () => {
+      menu.hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
+      lockScroll(false);
+      document.removeEventListener('keydown', onKey);
+      openBtn.focus();
+    };
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    menu.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest('a');
+      if (a && a.getAttribute('href')?.startsWith('#')) close();
+    });
+  }
+</script>

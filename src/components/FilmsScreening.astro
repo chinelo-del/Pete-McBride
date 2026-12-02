@@ -1,0 +1,380 @@
+---
+/**
+ * 05 Films — dusk. The screening: press play and the frame widens to a cinema
+ * screen while the house lights go down. The poster shows first; the real Vimeo
+ * player loads only on play.
+ */
+import { Picture } from 'astro:assets';
+import { films } from '@/data/films';
+import { newLabels } from '@/data/site';
+import DaySection from './DaySection.astro';
+import Arrow from './Arrow.astro';
+---
+
+<DaySection id="films" class="films" labelledby="films-heading">
+  <div class="wrap films-head">
+    <p class="label" data-reveal>{films.label}</p>
+    <h2 id="films-heading" class="films-title" data-reveal style="--reveal-order:1">{films.heading}</h2>
+    <p class="supporting" data-reveal style="--reveal-order:2">{films.intro}</p>
+  </div>
+
+  <div class="wrap screening" data-screening>
+    {
+      films.items.map((film, i) => (
+        <article class="feature" data-film-panel={film.id} hidden={i !== 0} aria-labelledby={`film-${film.id}`}>
+          <div class="screen" data-screen>
+            <button
+              class="play"
+              type="button"
+              data-play={film.vimeoId}
+              data-title={film.title}
+              aria-label={`${newLabels.play}: ${film.title}`}
+            >
+              <Picture
+                src={film.poster}
+                alt=""
+                widths={[640, 960, 1400, 1920]}
+                sizes="(min-width: 64rem) 64vw, 100vw"
+                formats={['avif', 'webp']}
+                loading="lazy"
+                class="poster"
+              />
+              <span class="play-mark" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="64" height="64">
+                  <circle cx="32" cy="32" r="31" fill="none" stroke="currentColor" stroke-width="1" />
+                  <path d="M26 21.5 L44 32 L26 42.5 Z" fill="currentColor" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          <div class="feature-meta">
+            <h3 id={`film-${film.id}`} class="film-title">
+              {film.title}
+            </h3>
+            <p class="film-desc">{film.description}</p>
+            {film.watch && (
+              <a
+                class="button button--quiet"
+                href={film.watch.href}
+                target={film.watch.external ? '_blank' : undefined}
+                rel={film.watch.external ? 'noopener noreferrer' : undefined}
+              >
+                {film.watch.label}
+              </a>
+            )}
+          </div>
+        </article>
+      ))
+    }
+
+    <ul class="reel" role="list" data-reel>
+      {
+        films.items.map((film, i) => (
+          <li>
+            <button class="reel-item" type="button" data-choose={film.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              <Picture
+                src={film.poster}
+                alt=""
+                widths={[320, 480]}
+                sizes="(min-width: 64rem) 16vw, 40vw"
+                formats={['avif', 'webp']}
+                loading="lazy"
+              />
+              <span class="reel-title">{film.title}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+
+    <a class="text-link" href={films.allLink.href}>
+      {films.allLink.label}
+      <Arrow />
+    </a>
+  </div>
+
+  <div class="house-lights" data-house-lights aria-hidden="true"></div>
+  <button class="exit-screening" type="button" data-exit-screening hidden aria-label={newLabels.exitScreening}>
+    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.4"></path>
+    </svg>
+  </button>
+</DaySection>
+
+<style>
+  .films-head {
+    display: grid;
+    gap: var(--space-m);
+    max-inline-size: min(var(--max-width), 100% - 2 * var(--gutter));
+  }
+  .films-title {
+    font-size: var(--step-3);
+    max-inline-size: 22ch;
+    line-height: 1.12;
+  }
+  .screening {
+    display: grid;
+    gap: var(--space-l);
+    margin-block-start: var(--space-xl);
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: var(--space-l) var(--gutter);
+    align-items: end;
+  }
+  .feature[hidden] {
+    display: none;
+  }
+  .screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    inline-size: 100%;
+    margin-inline: 0;
+    transition:
+      inline-size var(--duration-slow) var(--ease-light-out),
+      margin var(--duration-slow) var(--ease-light-out);
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    color: var(--brand-white);
+  }
+  .play :global(.poster),
+  .play :global(.poster) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .play-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(4rem, 7vw, 6rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.38);
+    transition:
+      scale var(--duration-base) var(--ease-light-out),
+      background-color var(--duration-base) var(--ease-light);
+  }
+  .play-mark svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .play:hover .play-mark,
+  .play:focus-visible .play-mark {
+    scale: 1.08;
+    background: var(--brand-rust);
+  }
+  .screen :global(iframe) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+  .feature-meta {
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+    transition: opacity var(--duration-slow) var(--ease-light);
+  }
+  .film-title {
+    font-size: var(--step-2);
+  }
+  .film-desc {
+    font-size: var(--step--1);
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
+  .reel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+    max-inline-size: 48rem;
+    padding-block-start: var(--space-m);
+    border-top: 1px solid var(--rule);
+  }
+  .reel-item {
+    display: grid;
+    gap: 0.6rem;
+    inline-size: 100%;
+    text-align: start;
+    min-block-size: 3rem;
+  }
+  .reel-item :global(img) {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    inline-size: 100%;
+    opacity: 0.55;
+    transition: opacity var(--duration-base) var(--ease-light);
+  }
+  .reel-item:hover :global(img),
+  .reel-item[aria-pressed='true'] :global(img) {
+    opacity: 1;
+  }
+  .reel-title {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .reel-item[aria-pressed='true'] .reel-title {
+    color: var(--ink);
+  }
+  .reel-item[aria-pressed='true'] .reel-title::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
+    margin-inline-end: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 0.1em;
+  }
+
+  /* House lights down */
+  .house-lights {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgb(5 5 6 / 0.94);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-slow) var(--ease-light),
+      visibility 0s linear var(--duration-slow);
+  }
+  :global(.is-screening) .house-lights {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  :global(.is-screening) .feature[data-active-screen] .screen {
+    z-index: 71;
+    inline-size: 100vw;
+    max-block-size: 86svh;
+    margin-inline: calc(50% - 50vw);
+  }
+  :global(.is-screening) .feature[data-active-screen] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :global(.is-screening) .feature[data-active-screen] .feature-meta {
+    opacity: 0;
+  }
+  .exit-screening {
+    position: fixed;
+    top: var(--space-s);
+    right: var(--gutter);
+    z-index: 72;
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: 50%;
+    border: 1px solid rgb(247 240 235 / 0.4);
+    color: var(--ink-light);
+  }
+  .exit-screening[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 63.99rem) {
+    .feature {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .screen {
+      margin-inline: calc(-1 * var(--gutter));
+      inline-size: calc(100% + 2 * var(--gutter));
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .reel {
+      grid-template-columns: repeat(3, minmax(7.5rem, 1fr));
+      overflow-x: auto;
+    }
+  }
+</style>
+
+<script>
+  import { trapFocus, lockScroll, reducedMotion } from '@/scripts/day';
+
+  const root = document.documentElement;
+  const section = document.querySelector<HTMLElement>('[data-screening]');
+  const exitBtn = document.querySelector<HTMLButtonElement>('[data-exit-screening]');
+  const house = document.querySelector<HTMLElement>('[data-house-lights]');
+
+  if (section && exitBtn && house) {
+    const panels = Array.from(section.querySelectorAll<HTMLElement>('[data-film-panel]'));
+    const choices = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-choose]'));
+    let playing: { panel: HTMLElement; button: HTMLButtonElement; iframe: HTMLIFrameElement } | null = null;
+
+    // Choosing a film from the reel brings it onto the screen.
+    choices.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.choose;
+        panels.forEach((p) => (p.hidden = p.dataset.filmPanel !== id));
+        choices.forEach((c) => c.setAttribute('aria-pressed', String(c === btn)));
+      }),
+    );
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') stop();
+      else if (playing) trapFocus(playing.panel.closest('[data-section]') ?? document.body, e);
+    };
+
+    const play = (button: HTMLButtonElement) => {
+      const panel = button.closest<HTMLElement>('[data-film-panel]');
+      const screen = button.closest<HTMLElement>('[data-screen]');
+      const id = button.dataset.play;
+      if (!panel || !screen || !id) return;
+      panel.dataset.activeScreen = '';
+      root.classList.add('is-screening');
+      lockScroll(true);
+      exitBtn.hidden = false;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1&title=0&byline=0&portrait=0&color=a43b2b`;
+      iframe.title = button.dataset.title ?? 'Vimeo';
+      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      // The poster stays until the screen has widened; then the real player loads over it.
+      window.setTimeout(() => {
+        screen.appendChild(iframe);
+        button.hidden = true;
+        // Focus stays on the page so Escape keeps working until the visitor uses the player.
+        exitBtn.focus();
+      }, reducedMotion() ? 0 : 450);
+      playing = { panel, button, iframe };
+      screen.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+      document.addEventListener('keydown', onKey);
+    };
+
+    const stop = () => {
+      if (!playing) return;
+      const { panel, button, iframe } = playing;
+      iframe.remove();
+      button.hidden = false;
+      delete panel.dataset.activeScreen;
+      root.classList.remove('is-screening');
+      lockScroll(false);
+      exitBtn.hidden = true;
+      document.removeEventListener('keydown', onKey);
+      playing = null;
+      button.focus();
+    };
+
+    section.querySelectorAll<HTMLButtonElement>('[data-play]').forEach((b) => b.addEventListener('click', () => play(b)));
+    exitBtn.addEventListener('click', stop);
+    house.addEventListener('click', stop);
+  }
+</script>

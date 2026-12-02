@@ -1,0 +1,45 @@
+---
+/**
+ * Pete McBride — header, homepage and footer.
+ * One day, source to sea: scrolling the page travels downstream through a single
+ * day, from first light in the high country to night under the stars.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import SunArc from '@/components/SunArc.astro';
+import Hero from '@/components/Hero.astro';
+import Introduction from '@/components/Introduction.astro';
+import ContactSheet from '@/components/ContactSheet.astro';
+import FineArt from '@/components/FineArt.astro';
+import FilmsScreening from '@/components/FilmsScreening.astro';
+import BooksShelf from '@/components/BooksShelf.astro';
+import Awards from '@/components/Awards.astro';
+import Speaking from '@/components/Speaking.astro';
+import LatestNews from '@/components/LatestNews.astro';
+import NightFooter from '@/components/NightFooter.astro';
+import SilenceMode from '@/components/SilenceMode.astro';
+---
+
+<BaseLayout>
+  <Header />
+  <SunArc />
+  <main id="main" class="page-chrome" tabindex="-1">
+    <Hero />
+    <Introduction />
+    <ContactSheet />
+    <FineArt />
+    <FilmsScreening />
+    <BooksShelf />
+    <Awards />
+    <Speaking />
+    <LatestNews />
+    <NightFooter part="newsletter" />
+  </main>
+  <NightFooter part="footer" />
+  <SilenceMode />
+</BaseLayout>
+
+<script>
+  import { initReveals } from '@/scripts/day';
+  initReveals();
+</script>

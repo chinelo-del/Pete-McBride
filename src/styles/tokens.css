@@ -1,0 +1,135 @@
+/*
+  Design tokens — named after the brand values extracted from petemcbride.com.
+  Sources: Elementor kit post-159.css (--e-global-color-*), theme style.css (--primary/secondary-font-family).
+  See BRAND_NOTES.md.
+*/
+
+@font-face {
+  font-family: 'Elgoc';
+  src: url('/fonts/ElgocAlt-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Elgoc';
+  src: url('/fonts/ElgocAlt-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Elgoc';
+  src: url('/fonts/ElgocAlt-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Arimo';
+  src: url('/fonts/Arimo-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Arimo';
+  src: url('/fonts/Arimo-Italic-Variable.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* ── Brand colours (exact) ───────────────────────────── */
+  --e-global-color-primary: #000000; /* text, headings */
+  --e-global-color-secondary: #ffffff;
+  --e-global-color-accent: #a43b2b; /* links, buttons, FINE ART PRINTS */
+  --e-global-color-b67ea3d: #e2d8cf; /* sand */
+  --e-global-color-55c2e7b: #5c544e; /* umber */
+  --theme-cream: #f7f0eb; /* theme section background */
+  --theme-taupe: #cdbfb3; /* theme hairlines */
+  --theme-clay: #99877a; /* theme muted text */
+
+  --brand-black: var(--e-global-color-primary);
+  --brand-white: var(--e-global-color-secondary);
+  --brand-rust: var(--e-global-color-accent);
+  --brand-rust-deep: #7f3527; /* theme hover state */
+  --brand-sand: var(--e-global-color-b67ea3d);
+  --brand-umber: var(--e-global-color-55c2e7b);
+  --brand-cream: var(--theme-cream);
+
+  /* ── Time-of-day tones (lighter / deeper variations of the brand palette) ── */
+  --tone-first-light: #eceae6; /* cream cooled toward the umber's grey */
+  --tone-morning: #f3eee9; /* between first light and brand cream */
+  --tone-midday: #fbf8f4; /* brand cream at full exposure */
+  --tone-golden-hour: #ead8c6; /* brand sand warmed by the rust */
+  --tone-dusk: #30241f; /* umber deepened toward rust */
+  --tone-lamplight: #221a16;
+  --tone-evening: #1a1513;
+  --tone-late-evening: #141110;
+  --tone-night: #0c0d10;
+
+  /* Ink pairs: every combination is WCAG AA (see BRAND_NOTES.md). */
+  --ink-dark: var(--brand-black);
+  --ink-dark-muted: var(--brand-umber);
+  --ink-light: var(--brand-cream);
+  --ink-light-muted: var(--theme-taupe);
+  --accent-on-light: var(--brand-rust);
+  --accent-on-dark: var(--brand-sand);
+
+  /* ── Type ─────────────────────────────────────────────── */
+  --font-display: 'Elgoc', 'Iowan Old Style', Georgia, serif; /* --secondary-font-family */
+  --font-body: 'Arimo', 'Helvetica Neue', Arial, sans-serif; /* --primary-font-family */
+
+  --step--2: clamp(0.6875rem, 0.67rem + 0.08vw, 0.75rem);
+  --step--1: clamp(0.8125rem, 0.79rem + 0.12vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.2rem, 1.08rem + 0.55vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.25rem + 1.2vw, 2.25rem);
+  --step-3: clamp(2rem, 1.5rem + 2.4vw, 3.6rem);
+  --step-4: clamp(2.6rem, 1.6rem + 4.6vw, 6rem);
+  --step-5: clamp(3.4rem, 1.4rem + 9vw, 11.5rem);
+
+  --tracking-label: 0.24em;
+  --leading-tight: 1.02;
+  --leading-display: 1.08;
+  --leading-body: 1.6;
+
+  /* ── Space ────────────────────────────────────────────── */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: clamp(1.25rem, 1rem + 1vw, 2rem);
+  --space-l: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  --space-xl: clamp(3rem, 2rem + 4vw, 6rem);
+  --space-2xl: clamp(4.5rem, 2.5rem + 8vw, 10rem);
+  --space-3xl: clamp(6rem, 3rem + 12vw, 15rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --max-width: 92rem;
+  --header-height: 5.5rem;
+
+  /* ── Motion: one curve, like light easing over a ridge ── */
+  --ease-light: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-light-out: cubic-bezier(0.16, 0.84, 0.32, 1);
+  --duration-fast: 300ms;
+  --duration-base: 500ms;
+  --duration-slow: 800ms;
+
+  --hairline: 1px solid currentColor;
+}
+
+@media (max-width: 63.99rem) {
+  :root {
+    --header-height: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

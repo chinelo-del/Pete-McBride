@@ -1,0 +1,172 @@
+---
+import { Image, Picture } from 'astro:assets';
+import { bio } from '@/data/bio';
+import DaySection from './DaySection.astro';
+import Arrow from './Arrow.astro';
+---
+
+<DaySection id="about" class="intro" labelledby="about-label">
+  <div class="wrap intro-grid">
+    <figure class="portrait" data-reveal>
+      <Picture
+        src={bio.portrait.src}
+        alt={bio.portrait.alt}
+        widths={[420, 640, 900, 1200]}
+        sizes="(min-width: 64rem) 34vw, 82vw"
+        formats={['avif', 'webp']}
+        loading="lazy"
+        class="portrait-img"
+      />
+      {bio.portrait.credit && <figcaption class="credit">{bio.portrait.credit}</figcaption>}
+    </figure>
+
+    <div class="intro-text">
+      <p class="label" id="about-label" data-reveal>{bio.label}</p>
+      <p class="lead" data-reveal style="--reveal-order:1">
+        {
+          bio.runs.map((run) => (
+            <>
+              <span>{run.text}</span>
+              {run.photo && (
+                <span class="inline-photo">
+                  <Image
+                    src={run.photo.src}
+                    alt=""
+                    width={240}
+                    height={160}
+                    widths={[160, 240, 360]}
+                    sizes="(min-width: 64rem) 7.5rem, 5.5rem"
+                    loading="lazy"
+                    style={run.photo.focus ? `object-position:${run.photo.focus}` : undefined}
+                  />
+                </span>
+              )}
+            </>
+          ))
+        }
+      </p>
+
+      <ul class="partners" role="list" data-reveal style="--reveal-order:2">
+        {
+          bio.partners.map((p) => (
+            <li>
+              <Image src={p.src} alt={p.alt} height={44} loading="lazy" class="partner-logo" />
+            </li>
+          ))
+        }
+      </ul>
+
+      <a class="text-link" href={bio.link.href} data-reveal style="--reveal-order:3">
+        {bio.link.label}
+        <Arrow />
+      </a>
+    </div>
+  </div>
+</DaySection>
+
+<style>
+  .intro-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-l) var(--gutter);
+    align-items: start;
+  }
+  .portrait {
+    grid-column: 1 / span 4;
+    position: relative;
+    margin-block-start: var(--space-2xl);
+  }
+  .portrait :global(.portrait-img) {
+    inline-size: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .credit {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 0.6rem);
+    writing-mode: vertical-rl;
+    font-size: var(--step--2);
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+  .intro-text {
+    grid-column: 6 / span 7;
+    display: grid;
+    gap: var(--space-l);
+    justify-items: start;
+  }
+  .lead {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1rem + 2.7vw, 3.6rem);
+    font-weight: 300;
+    line-height: 1.22;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+  }
+  .inline-photo {
+    display: inline-block;
+    vertical-align: -0.12em;
+    inline-size: 1.9em;
+    block-size: 0.82em;
+    margin-inline: 0.18em;
+    overflow: hidden;
+    border-radius: 0.41em;
+    transition:
+      inline-size var(--duration-base) var(--ease-light-out),
+      border-radius var(--duration-base) var(--ease-light-out);
+  }
+  .inline-photo :global(img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .inline-photo:hover {
+    inline-size: 2.7em;
+    border-radius: 0.12em;
+  }
+  .partners {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    padding-block: var(--space-m);
+    border-block: 1px solid var(--rule);
+    inline-size: 100%;
+  }
+  .partners :global(.partner-logo) {
+    block-size: clamp(1.25rem, 0.9rem + 0.9vw, 1.9rem);
+    inline-size: auto;
+    filter: grayscale(1) contrast(1.1);
+    mix-blend-mode: multiply;
+    opacity: 0.78;
+    transition:
+      filter var(--duration-base) var(--ease-light),
+      opacity var(--duration-base) var(--ease-light);
+  }
+  .partners li:hover :global(.partner-logo) {
+    filter: none;
+    opacity: 1;
+  }
+
+  @media (max-width: 63.99rem) {
+    .portrait {
+      grid-column: 1 / span 10;
+      margin-block-start: 0;
+    }
+    .intro-text {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .portrait {
+      grid-column: 1 / span 11;
+    }
+    .credit {
+      position: static;
+      writing-mode: horizontal-tb;
+      margin-block-start: 0.5rem;
+    }
+  }
+</style>

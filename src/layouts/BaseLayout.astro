@@ -1,0 +1,76 @@
+---
+import '@/styles/global.css';
+import { getImage } from 'astro:assets';
+import { site, social, newLabels } from '@/data/site';
+import { photos } from '@/data/photos';
+import { awards } from '@/data/awards';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = site.title, description = site.description } = Astro.props;
+
+const canonical = site.url;
+// Social image made from Pete's first-light photograph.
+const og = await getImage({ src: photos.firstLight.src, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 });
+const ogUrl = new URL(og.src, site.url).href;
+const logoUrl = new URL((await getImage({ src: site.logo, format: 'png' })).src, site.url).href;
+
+// Person structured data — only facts stated on the homepage.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Pete McBride',
+  url: site.url,
+  image: ogUrl,
+  description: site.description,
+  homeLocation: { '@type': 'Place', name: 'Colorado' },
+  knowsAbout: ['Photography', 'Filmmaking', 'Writing', 'Public speaking'],
+  award: awards.items.map((a) => `${a.text} (${a.year})`),
+  sameAs: social.map((s) => s.href),
+  logo: logoUrl,
+};
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#eceae6" />
+    <link rel="icon" type="image/png" href={logoUrl} />
+
+    <link rel="preload" href="/fonts/ElgocAlt-Light.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Arimo-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://player.vimeo.com" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={photos.firstLight.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+    <meta name="twitter:image:alt" content={photos.firstLight.alt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{newLabels.skipLink}</a>
+    <slot />
+  </body>
+</html>

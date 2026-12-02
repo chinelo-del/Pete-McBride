@@ -1,0 +1,38 @@
+---
+/**
+ * A section of the day. Sets its tone, the previous section's tone for the
+ * background transition, and the ink colour that keeps text at WCAG AA.
+ */
+import type { TimeOfDay } from '@/data/types';
+import { darkTones, sections } from '@/data/sections';
+
+interface Props {
+  id: string;
+  labelledby?: string;
+  label?: string;
+  class?: string;
+  /** Override the tone (defaults to the section's assigned time of day). */
+  tone?: TimeOfDay;
+  bare?: boolean;
+}
+
+const { id, labelledby, label, class: className, tone: toneOverride, bare = false } = Astro.props;
+const index = sections.findIndex((s) => s.id === id);
+const tone = toneOverride ?? sections[index]?.timeOfDay ?? 'midday';
+const prev = index > 0 ? sections[index - 1]?.timeOfDay : undefined;
+const ink = darkTones.has(tone) ? 'light' : 'dark';
+---
+
+<section
+  id={id}
+  class:list={[bare ? null : 'day', className]}
+  data-section={id}
+  data-section-label={sections[index]?.label}
+  data-tone={tone}
+  data-prev={prev}
+  data-ink={ink}
+  aria-labelledby={labelledby}
+  aria-label={labelledby ? undefined : label}
+>
+  <slot />
+</section>

@@ -1,0 +1,201 @@
+---
+/**
+ * 06 Books — lamplight. Covers stand on one shelf at their true proportions.
+ * Hovering or tapping a cover lifts it and opens its details beneath.
+ * [All covers share one height: physical book sizes are not on the homepage.]
+ */
+import { Picture } from 'astro:assets';
+import { books, booksSection } from '@/data/books';
+import DaySection from './DaySection.astro';
+import Arrow from './Arrow.astro';
+
+const featured = books.find((b) => b.featured) ?? books[0];
+---
+
+<DaySection id="books" class="books" labelledby="books-heading">
+  <div class="wrap">
+    <h2 id="books-heading" class="label" data-reveal>{booksSection.label}</h2>
+
+    <div class="shelf" data-shelf data-reveal style="--reveal-order:1">
+      {
+        books.map((b) => (
+          <button
+            class="cover"
+            type="button"
+            data-book={b.id}
+            aria-expanded={b.id === featured?.id ? 'true' : 'false'}
+            aria-controls={`book-${b.id}`}
+            style={`--ar:${(b.cover.width / b.cover.height).toFixed(4)}`}
+          >
+            <Picture
+              src={b.cover}
+              alt={b.coverAlt}
+              widths={[240, 400, 640]}
+              sizes="(min-width: 64rem) 18vw, 44vw"
+              formats={['avif', 'webp']}
+              loading="lazy"
+            />
+          </button>
+        ))
+      }
+    </div>
+    <div class="shelf-line" aria-hidden="true"></div>
+
+    <div class="details">
+      {
+        books.map((b) => (
+          <article class="detail" id={`book-${b.id}`} hidden={b.id !== featured?.id} data-detail={b.id}>
+            <h3 class="detail-title">{b.title}</h3>
+            {b.blurb && <p class="detail-blurb">{b.blurb}</p>}
+            <a
+              class="button button--quiet"
+              href={b.link.href}
+              target={b.link.external ? '_blank' : undefined}
+              rel={b.link.external ? 'noopener noreferrer' : undefined}
+            >
+              {b.link.label}
+              <span class="visually-hidden">: {b.title}</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+
+    <a class="text-link books-all" href={booksSection.allLink.href}>
+      {booksSection.allLink.label}
+      <Arrow />
+    </a>
+  </div>
+</DaySection>
+
+<style>
+  .shelf {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(0.75rem, 2vw, 2.25rem);
+    max-inline-size: 72rem;
+    margin-block-start: var(--space-xl);
+    padding-inline: var(--space-s);
+  }
+  .cover {
+    flex: var(--ar) 1 0;
+    min-inline-size: 0;
+    position: relative;
+    transform-origin: 50% 100%;
+    transition:
+      translate var(--duration-base) var(--ease-light-out),
+      filter var(--duration-base) var(--ease-light);
+    filter: brightness(0.78) saturate(0.9);
+  }
+  .cover :global(img) {
+    inline-size: 100%;
+    aspect-ratio: var(--ar);
+    object-fit: cover;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.06),
+      0 22px 30px -18px rgb(0 0 0 / 0.85);
+  }
+  /* Lamplight falls on the chosen book. */
+  .cover[aria-expanded='true'] {
+    translate: 0 -1.1rem;
+    filter: none;
+  }
+  .cover:hover,
+  .cover:focus-visible {
+    filter: none;
+  }
+  .shelf-line {
+    block-size: 1px;
+    max-inline-size: 72rem;
+    background: var(--ink-muted);
+    opacity: 0.6;
+    box-shadow: 0 10px 24px 2px rgb(255 214 170 / 0.06);
+  }
+  .details {
+    display: grid;
+    max-inline-size: 46rem;
+    margin-block-start: var(--space-l);
+    margin-inline-start: auto;
+    margin-inline-end: clamp(0rem, 8vw, 8rem);
+  }
+  .detail {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+    animation: detail-in var(--duration-base) var(--ease-light-out);
+  }
+  .detail[hidden] {
+    display: none;
+  }
+  @keyframes detail-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+  .detail-title {
+    font-size: var(--step-4);
+  }
+  .detail-blurb {
+    font-size: var(--step-0);
+    color: var(--ink-muted);
+    max-inline-size: 60ch;
+  }
+  .books-all {
+    margin-block-start: var(--space-l);
+  }
+
+  @media (max-width: 47.99rem) {
+    .shelf {
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 1.5rem var(--gutter) 0;
+      scrollbar-width: none;
+    }
+    .cover {
+      flex: none;
+      block-size: 13rem;
+      inline-size: calc(13rem * var(--ar));
+      scroll-snap-align: center;
+    }
+    .cover :global(img) {
+      block-size: 100%;
+    }
+    .details {
+      margin-inline: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .detail {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const shelf = document.querySelector<HTMLElement>('[data-shelf]');
+  if (shelf) {
+    const covers = Array.from(shelf.querySelectorAll<HTMLButtonElement>('[data-book]'));
+    const details = Array.from(document.querySelectorAll<HTMLElement>('[data-detail]'));
+    const choose = (id: string) => {
+      covers.forEach((c) => c.setAttribute('aria-expanded', String(c.dataset.book === id)));
+      details.forEach((d) => (d.hidden = d.dataset.detail !== id));
+    };
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    covers.forEach((c) => {
+      const id = c.dataset.book ?? '';
+      c.addEventListener('click', () => choose(id));
+      c.addEventListener('pointerenter', () => fine.matches && choose(id));
+      c.addEventListener('keydown', (e) => {
+        const i = covers.indexOf(c);
+        const next = e.key === 'ArrowRight' ? covers[i + 1] : e.key === 'ArrowLeft' ? covers[i - 1] : undefined;
+        if (next) {
+          e.preventDefault();
+          next.focus();
+          choose(next.dataset.book ?? '');
+        }
+      });
+    });
+  }
+</script>
