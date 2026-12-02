@@ -55,6 +55,8 @@ function start(): void {
   els.forEach((el) => io.observe(el));
   // At the very end of the page (the footer), the journey has reached night.
   const atEnd = () => {
+    // While an overlay pins the page, the reported scroll position is meaningless.
+    if (document.documentElement.classList.contains('is-scroll-locked')) return;
     const last = els[els.length - 1];
     if (last && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
       setCurrent(stateFor(last, els.length - 1));
@@ -115,7 +117,29 @@ export function trapFocus(container: HTMLElement, e: KeyboardEvent): void {
 }
 
 let lockCount = 0;
+let lockedY = 0;
+/**
+ * Locks page scrolling behind overlays. iPhone Safari ignores overflow:hidden on
+ * the page, so the body is pinned in place and the scroll position restored after.
+ */
 export function lockScroll(lock: boolean): void {
+  const was = lockCount > 0;
   lockCount = Math.max(0, lockCount + (lock ? 1 : -1));
-  document.documentElement.classList.toggle('is-scroll-locked', lockCount > 0);
+  const now = lockCount > 0;
+  if (was === now) return;
+  const body = document.body;
+  document.documentElement.classList.toggle('is-scroll-locked', now);
+  if (now) {
+    lockedY = window.scrollY;
+    body.style.position = 'fixed';
+    body.style.top = `-${lockedY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+  } else {
+    body.style.position = '';
+    body.style.top = '';
+    body.style.left = '';
+    body.style.right = '';
+    window.scrollTo({ top: lockedY, behavior: 'instant' });
+  }
 }

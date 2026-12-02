@@ -337,6 +337,8 @@ import Arrow from './Arrow.astro';
       const screen = button.closest<HTMLElement>('[data-screen]');
       const id = button.dataset.play;
       if (!panel || !screen || !id) return;
+      // Centre the screen first: the scroll lock pins the page where it is.
+      screen.scrollIntoView({ block: 'center', behavior: 'instant' });
       panel.dataset.activeScreen = '';
       root.classList.add('is-screening');
       lockScroll(true);
@@ -355,7 +357,6 @@ import Arrow from './Arrow.astro';
         exitBtn.focus();
       }, reducedMotion() ? 0 : 450);
       playing = { panel, button, iframe };
-      screen.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
       document.addEventListener('keydown', onKey);
     };
 

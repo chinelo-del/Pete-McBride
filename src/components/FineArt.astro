@@ -22,7 +22,7 @@ const [main, second, third] = fineArt.prints;
 
     {
       main && (
-        <a class="print print--main" href={fineArt.cta.href} tabindex="-1" data-reveal style="--reveal-order:1">
+        <a class="print print--main" href={fineArt.cta.href} tabindex="-1">
           <span class="mat">
             <Picture
               src={main.src}
@@ -30,7 +30,9 @@ const [main, second, third] = fineArt.prints;
               widths={[600, 900, 1300, 1800]}
               sizes="(min-width: 64rem) 52vw, 92vw"
               formats={['avif', 'webp']}
-              loading="lazy"
+              loading="eager"
+              fetchpriority="low"
+              decoding="async"
             />
           </span>
         </a>
@@ -38,7 +40,7 @@ const [main, second, third] = fineArt.prints;
     }
     {
       second && (
-        <a class="print print--second" href={fineArt.cta.href} tabindex="-1" data-reveal style="--reveal-order:2">
+        <a class="print print--second" href={fineArt.cta.href} tabindex="-1">
           <span class="mat">
             <Picture
               src={second.src}
@@ -46,7 +48,9 @@ const [main, second, third] = fineArt.prints;
               widths={[400, 700, 1000]}
               sizes="(min-width: 64rem) 24vw, 60vw"
               formats={['avif', 'webp']}
-              loading="lazy"
+              loading="eager"
+              fetchpriority="low"
+              decoding="async"
             />
           </span>
         </a>
@@ -54,7 +58,7 @@ const [main, second, third] = fineArt.prints;
     }
     {
       third && (
-        <a class="print print--third" href={fineArt.cta.href} tabindex="-1" data-reveal style="--reveal-order:3">
+        <a class="print print--third" href={fineArt.cta.href} tabindex="-1">
           <span class="mat">
             <Picture
               src={third.src}
@@ -62,7 +66,9 @@ const [main, second, third] = fineArt.prints;
               widths={[400, 700, 1000]}
               sizes="(min-width: 64rem) 20vw, 52vw"
               formats={['avif', 'webp']}
-              loading="lazy"
+              loading="eager"
+              fetchpriority="low"
+              decoding="async"
             />
           </span>
         </a>

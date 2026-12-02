@@ -3,11 +3,20 @@ import { Image, Picture } from 'astro:assets';
 import { bio } from '@/data/bio';
 import DaySection from './DaySection.astro';
 import Arrow from './Arrow.astro';
+
+// Partner logos have very different shapes (Smithsonian is 7.5× wider than tall,
+// Google 3×). Equal heights make the wide ones shout, so each logo gets the same
+// visual area instead: height ∝ 1 / √(aspect ratio).
+const AREA = 3.1; // rem — tuned so the row reads as one even line
+const partners = bio.partners.map((p) => {
+  const ratio = p.src.width / p.src.height;
+  return { ...p, h: (AREA / Math.sqrt(ratio)).toFixed(3) };
+});
 ---
 
 <DaySection id="about" class="intro" labelledby="about-label">
   <div class="wrap intro-grid">
-    <figure class="portrait" data-reveal>
+    <figure class="portrait">
       <Picture
         src={bio.portrait.src}
         alt={bio.portrait.alt}
@@ -46,11 +55,19 @@ import Arrow from './Arrow.astro';
         }
       </p>
 
-      <ul class="partners" role="list" data-reveal style="--reveal-order:2">
+      <ul class="partners" role="list">
         {
-          bio.partners.map((p) => (
-            <li>
-              <Image src={p.src} alt={p.alt} height={44} loading="lazy" class="partner-logo" />
+          partners.map((p) => (
+            <li style={`--logo-h:${p.h}rem`}>
+              <Image
+                src={p.src}
+                alt={p.alt}
+                width={p.src.width}
+                height={p.src.height}
+                loading="lazy"
+                decoding="async"
+                class="partner-logo"
+              />
             </li>
           ))
         }
@@ -126,28 +143,27 @@ import Arrow from './Arrow.astro';
     inline-size: 2.7em;
     border-radius: 0.12em;
   }
+  /* Partner logos, in their own colours, balanced by area on one even line. */
   .partners {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
     align-items: center;
-    gap: var(--space-s) var(--space-l);
+    gap: var(--space-m) var(--space-m);
     padding-block: var(--space-m);
     border-block: 1px solid var(--rule);
     inline-size: 100%;
   }
-  .partners :global(.partner-logo) {
-    block-size: clamp(1.25rem, 0.9rem + 0.9vw, 1.9rem);
-    inline-size: auto;
-    filter: grayscale(1) contrast(1.1);
-    mix-blend-mode: multiply;
-    opacity: 0.78;
-    transition:
-      filter var(--duration-base) var(--ease-light),
-      opacity var(--duration-base) var(--ease-light);
+  .partners li {
+    display: flex;
+    align-items: center;
+    min-block-size: 3rem;
   }
-  .partners li:hover :global(.partner-logo) {
-    filter: none;
-    opacity: 1;
+  .partners :global(.partner-logo) {
+    block-size: var(--logo-h);
+    inline-size: auto;
+    max-inline-size: 100%;
+    object-fit: contain;
   }
 
   @media (max-width: 63.99rem) {
@@ -167,6 +183,18 @@ import Arrow from './Arrow.astro';
       position: static;
       writing-mode: horizontal-tb;
       margin-block-start: 0.5rem;
+    }
+    /* Phones: three per row, each logo centred in an equal cell. */
+    .partners {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      justify-content: stretch;
+      gap: var(--space-s) var(--space-s);
+    }
+    .partners li {
+      justify-content: center;
+    }
+    .partners :global(.partner-logo) {
+      block-size: calc(var(--logo-h) * 0.82);
     }
   }
 </style>

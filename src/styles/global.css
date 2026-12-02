@@ -78,6 +78,9 @@ p {
 }
 
 /* ── Accessibility ─────────────────────────────────────── */
+[hidden] {
+  display: none !important;
+}
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -169,6 +172,12 @@ p {
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--max-width));
   margin-inline: auto;
+}
+/* Desktop: keep content clear of the sun arc at the right edge. */
+@media (min-width: 64rem) {
+  .wrap {
+    padding-inline-end: clamp(2.5rem, 4vw, 4.5rem);
+  }
 }
 
 /* ── The three readable layers ─────────────────────────── */
@@ -295,6 +304,7 @@ p {
 .page-chrome {
   transition: opacity var(--duration-slow) var(--ease-light);
 }
-.is-scroll-locked {
+.is-scroll-locked,
+.is-scroll-locked body {
   overflow: hidden;
 }

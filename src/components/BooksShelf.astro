@@ -16,7 +16,7 @@ const featured = books.find((b) => b.featured) ?? books[0];
   <div class="wrap">
     <h2 id="books-heading" class="label" data-reveal>{booksSection.label}</h2>
 
-    <div class="shelf" data-shelf data-reveal style="--reveal-order:1">
+    <div class="shelf" data-shelf>
       {
         books.map((b) => (
           <button
@@ -33,7 +33,9 @@ const featured = books.find((b) => b.featured) ?? books[0];
               widths={[240, 400, 640]}
               sizes="(min-width: 64rem) 18vw, 44vw"
               formats={['avif', 'webp']}
-              loading="lazy"
+              loading="eager"
+              fetchpriority="low"
+              decoding="async"
             />
           </button>
         ))

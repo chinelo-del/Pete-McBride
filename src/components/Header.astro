@@ -115,37 +115,50 @@ import SocialLinks from './SocialLinks.astro';
     </button>
   </div>
   <nav aria-label="Primary" class="mm-nav">
-    <ul role="list">
+    <ul class="mm-list" role="list">
       {
         primaryNav.map((item) => (
-          <li class="mm-item">
-            <a class="mm-link" href={item.href}>
-              {item.label}
-            </a>
+          <li class="mm-item" data-mm-item>
+            <div class="mm-row">
+              <a class="mm-link" href={item.href}>
+                {item.label}
+              </a>
+              {item.children && (
+                <button
+                  class="mm-toggle"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`mm-sub-${item.id}`}
+                  aria-label={item.label}
+                  data-mm-toggle
+                >
+                  <span class="mm-plus" aria-hidden="true" />
+                </button>
+              )}
+            </div>
             {item.panel === 'collections' ? (
-              <ul class="mm-collections" role="list">
-                {collections.map((c, i) => (
+              <ul class="mm-collections" id={`mm-sub-${item.id}`} role="list" hidden>
+                {collections.map((c) => (
                   <li>
                     <a href={c.href}>
                       <Picture
                         src={c.photo.src}
                         alt=""
-                        widths={[320, 560]}
-                        sizes="62vw"
+                        widths={[160, 280]}
+                        sizes="30vw"
                         formats={['avif', 'webp']}
-                        loading="lazy"
+                        loading="eager"
+                        fetchpriority="low"
+                        decoding="async"
                       />
-                      <span class="mm-col-name">
-                        <span class="mm-col-index">{String(i + 1).padStart(2, '0')}</span>
-                        {c.name}
-                      </span>
+                      <span class="mm-col-name">{c.name}</span>
                     </a>
                   </li>
                 ))}
               </ul>
             ) : (
               item.children && (
-                <ul class="mm-sub" role="list">
+                <ul class="mm-sub" id={`mm-sub-${item.id}`} role="list" hidden>
                   {item.children.map((child) => (
                     <li>
                       <a
@@ -166,8 +179,8 @@ import SocialLinks from './SocialLinks.astro';
     </ul>
   </nav>
   <div class="mm-foot">
-    <a class="button" href={fineArtPrints.href}>{fineArtPrints.label}</a>
-    <SocialLinks />
+    <a class="button mm-prints" href={fineArtPrints.href}>{fineArtPrints.label}</a>
+    <SocialLinks class="mm-social" />
   </div>
 </div>
 
@@ -448,16 +461,22 @@ import SocialLinks from './SocialLinks.astro';
     }
   }
 
-  /* Mobile menu: full screen, large type */
+  /* Mobile menu: full screen, calm list, sub-links open in place */
   .mobile-menu {
     position: fixed;
     inset: 0;
     z-index: 80;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     background: var(--tone-midday);
     color: var(--ink-dark);
-    padding: 0 var(--gutter) var(--space-xl);
+    padding: 0 var(--gutter) calc(var(--space-l) + env(safe-area-inset-bottom));
+  }
+  .mobile-menu[hidden] {
+    display: none;
   }
   .mobile-menu:not([hidden]) {
     animation: mm-in var(--duration-base) var(--ease-light-out);
@@ -468,92 +487,126 @@ import SocialLinks from './SocialLinks.astro';
     }
   }
   .mm-top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex: none;
     block-size: var(--header-height);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    background: var(--tone-midday);
+  }
+  .mm-top .logo img {
+    inline-size: 64px;
   }
   .mm-close {
     display: grid;
     place-items: center;
     inline-size: 3rem;
     block-size: 3rem;
+    margin-inline-end: -0.75rem;
   }
-  .mm-nav > ul {
-    display: grid;
-    gap: var(--space-s);
-    padding-block: var(--space-m);
+  .mm-nav {
+    flex: 1;
+  }
+  .mm-list {
+    border-top: 1px solid color-mix(in srgb, var(--ink-dark) 12%, transparent);
+  }
+  .mm-item {
+    border-bottom: 1px solid color-mix(in srgb, var(--ink-dark) 12%, transparent);
+  }
+  .mm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   .mm-link {
+    flex: 1;
     display: flex;
     align-items: center;
-    min-block-size: 3rem;
+    min-block-size: 3.75rem;
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 9vw, 3.25rem);
+    font-size: 1.75rem;
     font-weight: 300;
-    line-height: 1.05;
+    line-height: 1.1;
+  }
+  .mm-toggle {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-inline-end: -0.75rem;
+  }
+  .mm-plus {
+    position: relative;
+    inline-size: 14px;
+    block-size: 14px;
+  }
+  .mm-plus::before,
+  .mm-plus::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    inline-size: 100%;
+    block-size: 1.4px;
+    background: currentColor;
+    transition: rotate var(--duration-base) var(--ease-light-out);
+  }
+  .mm-plus::after {
+    rotate: 90deg;
+  }
+  .mm-toggle[aria-expanded='true'] .mm-plus::after {
+    rotate: 0deg;
   }
   .mm-sub {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.25rem;
+    padding-block-end: var(--space-s);
   }
   .mm-sub a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     min-block-size: 3rem;
-    font-size: 0.9375rem;
+    padding-inline-start: 0.25rem;
+    font-size: 1rem;
     color: var(--ink-dark-muted);
   }
   .mm-collections {
-    display: flex;
-    gap: 0.75rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 0.5rem var(--gutter) 0.75rem;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
-  }
-  .mm-collections::-webkit-scrollbar {
-    display: none;
-  }
-  .mm-collections li {
-    flex: 0 0 62vw;
-    max-inline-size: 18rem;
-    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 0.6rem;
+    padding-block: 0.25rem var(--space-m);
   }
   .mm-collections a {
-    display: block;
+    display: grid;
+    gap: 0.35rem;
   }
   .mm-collections :global(img) {
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
     inline-size: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
   }
   .mm-col-name {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    min-block-size: 3rem;
-    padding-block-start: 0.5rem;
-    font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
     text-transform: capitalize;
-  }
-  .mm-col-index {
-    font-family: var(--font-body);
-    font-size: 0.6875rem;
-    letter-spacing: 0.2em;
-    color: var(--brand-rust);
   }
   .mm-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-s);
+    flex: none;
     padding-block-start: var(--space-l);
-    border-top: 1px solid color-mix(in srgb, var(--ink-dark) 14%, transparent);
+  }
+  .mm-prints {
+    flex: 1;
+    justify-content: center;
+  }
+  .mm-foot :global(.mm-social) {
+    margin-inline-end: -0.6rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -687,6 +740,16 @@ import SocialLinks from './SocialLinks.astro';
     menu.addEventListener('click', (e) => {
       const a = (e.target as HTMLElement).closest('a');
       if (a && a.getAttribute('href')?.startsWith('#')) close();
+    });
+    // About, Photography and Books open their links in place.
+    menu.querySelectorAll<HTMLButtonElement>('[data-mm-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const panel = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+        if (!panel) return;
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      });
     });
   }
 </script>
